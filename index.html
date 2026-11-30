@@ -177,6 +177,25 @@
 </div>
 </section>
 
+<!-- Rafa · Pizzas congelées -->
+<style>
+.rafa-frozen{padding-top:clamp(75px,9vw,130px);padding-bottom:clamp(65px,7vw,100px);text-align:center}
+.rafa-frozen-inner{max-width:760px;margin:auto;padding:clamp(38px,7vw,84px) 16px;border-top:1px solid var(--hair,#dfdcd5);border-bottom:1px solid var(--hair,#dfdcd5)}
+.rafa-frozen .rafa-frozen-kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft,#74706c);margin-bottom:20px}
+.rafa-frozen h2{font-size:clamp(46px,7vw,92px);letter-spacing:-.075em;font-weight:450;line-height:.98;margin:0 0 24px}
+.rafa-frozen .rafa-frozen-copy{font-size:16px;line-height:1.6;margin:0 auto 28px;color:var(--soft,#74706c)}
+.rafa-frozen .rafa-frozen-count{font-size:22px;font-weight:500;letter-spacing:-.04em;margin:26px 0 9px}
+.rafa-frozen .rafa-frozen-progress{height:3px;max-width:240px;background:#e1ded9;margin:0 auto 8px}
+.rafa-frozen .rafa-frozen-progress i{display:block;height:100%;background:#242321}
+.rafa-frozen .rafa-frozen-detail{font-size:12px;color:var(--soft,#74706c);margin:8px 0 25px}
+.rafa-frozen .rafa-carte-button{display:inline-flex}
+.rafa-frozen .rafa-frozen-pickup{font-size:12px;color:var(--soft,#74706c);margin-top:18px}
+</style>
+<section id="congelees" class="section wrap rafa-frozen" aria-labelledby="rafaFrozenTitle"><div class="rafa-frozen-inner"><p class="rafa-frozen-kicker">Pizzas congelées · DROP 01</p><h2 id="rafaFrozenTitle">Ta nouvelle<br>pizza préférée.</h2><p class="rafa-frozen-copy">Créations d’hiver. Pizzas artisanales de 11 pouces,<br>préparées en petites quantités à Québec.</p><p id="rafaFrozenCount" class="rafa-frozen-count" aria-live="polite">Stock en cours de chargement…</p><div class="rafa-frozen-progress" aria-hidden="true"><i id="rafaFrozenBar" style="width:0%"></i></div><p id="rafaFrozenSold" class="rafa-frozen-detail">Édition limitée à 50 pizzas</p><a class="rafa-carte-button" href="./congelees.html">Commander</a><p class="rafa-frozen-pickup">Cueillette à Cap-Rouge · Lun. – ven. · 12 h – 17 h</p></div></section>
+<script>
+(()=>{const api="https://jetogsbyptglaihktdel.supabase.co/functions/v1/rafa-drop01";async function refresh(){try{const r=await fetch(api,{cache:"no-store"});if(!r.ok)throw Error();const data=await r.json();const n=data.products.reduce((sum,p)=>sum+p.remaining,0);document.getElementById("rafaFrozenCount").textContent=n+" pizza"+(n===1?"":"s")+" restante"+(n===1?"":"s");document.getElementById("rafaFrozenSold").textContent=data.sold+" pizzas vendues · Édition limitée à 50 pizzas";document.getElementById("rafaFrozenBar").style.width=Math.min(100,data.sold/50*100)+"%"}catch(e){document.getElementById("rafaFrozenCount").textContent="Stock temporairement indisponible";document.getElementById("rafaFrozenSold").textContent="Édition limitée à 50 pizzas";document.getElementById("rafaFrozenBar").style.width="0%"}}refresh();setInterval(refresh,15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});})();
+</script>
+
 <!-- Avis clients : section de bas de page, typographie du site conservée. -->
 <section id="avis" class="section wrap rafa-reviews" aria-labelledby="rafaReviewsTitle">
   <div class="rafa-reviews-head">
