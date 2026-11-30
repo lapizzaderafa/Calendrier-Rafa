@@ -22,13 +22,14 @@ input,select{padding:11px 12px;border:1px solid #cfcfcf;border-radius:0;backgrou
 .feedback{min-height:30px;margin:20px 0;color:#555;font-size:12px}.section-space{padding-top:62px}
 @media(max-width:720px){header{padding:23px}header nav{gap:10px;font-size:10px}.brand small{display:block;margin:6px 0 0}.statrow{gap:12px}.entry{grid-template-columns:75px 1fr;gap:10px}.entry .time{font-size:19px}.entry .price{grid-column:2}.entry .details{grid-column:2}.product{grid-template-columns:1fr 100px;gap:10px}.product .product-name{grid-column:1/-1}.product .pill{grid-column:2}.addressgrid{grid-template-columns:1fr}.tabs{gap:17px}.tabs button{font-size:12px}}
 .entry.completed .time,.entry.completed .stack:not(.details),.entry.completed .details>strong,.entry.completed .details>small:not(.completed-status),.entry.completed .price{text-decoration:line-through;color:#777}.entry.completed .completed-status{font-weight:650;color:#47634b;text-decoration:none}.entry.completed{background:#f8f8f7}
+.orders-history{margin-top:28px;border-top:1px solid #e6e6e6;padding-top:18px}.orders-history summary{cursor:pointer;font-weight:550;font-size:14px;color:#555}.entry.completed .time strong,.entry.completed .time small,.entry.completed .stack:not(.details)>strong,.entry.completed .stack:not(.details)>small{text-decoration:line-through;color:#777}
 </style></head><body>
 <header><div class="brand">Rafa <small>PIZZA / ATELIER</small></div><nav><a href="./admin.html">Back-office</a></nav></header>
 <main><div id="login" class="login" hidden><span class="eyebrow">ADMINISTRATION / ACCÈS PRIVÉ</span><h1>Bonjour.</h1><p>Utilise tes identifiants du back-office Rafa.</p><label class="label">Courriel<input id="email" type="email" autocomplete="username"></label><label class="label">Mot de passe<input id="password" type="password" autocomplete="current-password"></label><button id="signIn" class="pill primary">Se connecter</button><p id="loginError" class="feedback"></p></div>
 <div id="app" hidden><span class="eyebrow">COMMANDES CONGELÉES / DROP 01</span><h1>Les commandes.<br>Les dates.</h1><div id="closedNotice" class="notice">Mode test uniquement. Les ventes publiques sont fermées. Cueillette à Cap-Rouge seulement, prix à valider.</div>
 <div class="statrow"><div class="stat"><strong id="ordersNum">0</strong><span>Commandes actives</span></div><div class="stat"><strong id="pizzasNum">0</strong><span>Pizzas à remettre</span></div><div class="stat"><strong id="remainingNum">—</strong><span>Pizzas restantes</span></div></div>
 <div class="tabs"><button type="button" class="active" id="tabOrders">Commandes</button><button type="button" id="tabCatalog">Pizzas et prix</button><button type="button" id="tabSchedule">Calendrier et adresses</button></div>
-<section class="panel" id="panelOrders"><div class="row"><p class="muted">Les commandes sont classées par date et heure de réception.</p><button class="pill" type="button" id="refreshOrders">Actualiser</button></div><div id="ordersList"></div></section>
+<section class="panel" id="panelOrders"><div class="row"><p class="muted">Commandes à remettre, classées par date et heure de cueillette.</p><button class="pill" type="button" id="refreshOrders">Actualiser</button></div><div id="ordersList"></div><details class="orders-history" id="ordersHistory" hidden><summary id="historyTitle">Historique des commandes terminées</summary><div id="historyList"></div></details></section>
 <section class="panel" id="panelCatalog" hidden><div class="row"><div><span class="eyebrow">LA COLLECTION / 10 POUCES</span><h2>Les cinq pizzas.</h2></div><span class="muted" id="catalogNote">50 pizzas par drop.</span></div><div id="catalogList"></div><p class="muted">Les nouveaux prix s’appliquent aux prochaines commandes. Les commandes déjà confirmées conservent leur total.</p></section>
 <section class="panel" id="panelSchedule" hidden><span class="eyebrow">HEBDOMADAIRE / AUTOMATIQUE</span><h2>Les créneaux.</h2><p class="muted">Créneaux de cueillette aux 15 minutes, de 12 h à 17 h, du lundi au vendredi. Plusieurs clients peuvent choisir le même créneau. Aucune livraison pour le DROP 01.</p>
 <div class="schedule"><div class="day"><strong>Lundi</strong><span>Cueillette seulement · Cap-Rouge</span></div><div class="day"><strong>Mardi</strong><span>Cueillette seulement · Cap-Rouge</span></div><div class="day"><strong>Mercredi</strong><span>Cueillette uniquement · Cap-Rouge</span></div><div class="day"><strong>Jeudi</strong><span>Cueillette uniquement · Cap-Rouge</span></div><div class="day"><strong>Vendredi</strong><span>Cueillette seulement · Cap-Rouge</span></div></div>
@@ -80,9 +81,11 @@ function renderOrders(){
 const live=orders.filter(o=>o.status!=='cancelled'&&o.status!=='paid');$('ordersNum').textContent=live.length;
 $('pizzasNum').textContent=live.reduce((n,o)=>n+o.pizza_qty,0);
 $('remainingNum').textContent=remainingTotal();
-const root=$('ordersList');root.replaceChildren();
-if(!orders.length){root.append(node('div','Aucune commande pour le moment.','empty'));return}
-for(const o of orders){
+const root=$('ordersList'),history=$('historyList');root.replaceChildren();history.replaceChildren();
+const archived=orders.filter(o=>o.status==='paid'||o.status==='cancelled');
+$('ordersHistory').hidden=archived.length===0;$('historyTitle').textContent='Historique · '+archived.length+' commande'+(archived.length!==1?'s':'')+' terminée'+(archived.length!==1?'s':'');
+if(!live.length)root.append(node('div','Aucune commande à remettre.','empty'));
+for(const o of [...live,...archived]){
  const row=node('div',null,o.status==='paid'?'entry completed':'entry'),when=node('div',null,'time'),client=node('div',null,'stack'),details=node('div',null,'stack details'),amount=node('div',null,'price');
  when.append(node('strong',String(o.visit_time).slice(0,5)),node('small',dateText(o.visit_date)));
  client.append(node('strong',o.customer_name),node('small',o.customer_phone),node('small',o.customer_email));
@@ -96,7 +99,7 @@ for(const o of orders){
   if(!o.is_test){details.append(node('small',({pending:'À préparer',ready:'Prête à récupérer',paid:'✓ Récupérée et payée'})[o.status]||o.status,o.status==='paid'?'completed-status':undefined),node('small',o.admin_notified_at?'Courriel Rafa envoyé':'Courriel Rafa non confirmé'));const next=o.status==='pending'?'ready':o.status==='ready'?'paid':null;if(next){const b=node('button',next==='ready'?'Marquer prête':'Marquer récupérée et payée','pill');b.onclick=async()=>{const {error}=await db.from('rafa_drop01_orders').update({status:next}).eq('id',o.id).eq('status',o.status);if(error)feedback(error.message,true);else await refresh()};details.append(b)}}if(o.status!=='paid')details.append(cancel);
  }
  amount.textContent=money(o.total_cents);
- row.append(when,client,details,amount);root.append(row);
+ row.append(when,client,details,amount);(o.status==='paid'||o.status==='cancelled'?history:root).append(row);
 }
 }
 function renderCatalog(){
