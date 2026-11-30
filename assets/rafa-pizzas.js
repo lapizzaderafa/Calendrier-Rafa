@@ -25,7 +25,7 @@ window.RAFA_PIZZA_GROUPS = [
       ],
       [
         "Jardin",
-        "Tomates, ail confit, stracciatella, pesto de basilic"
+        "Tomates, ail confit, mozza fraîche, pesto de basilic"
       ],
       [
         "Pesca Rossa",
