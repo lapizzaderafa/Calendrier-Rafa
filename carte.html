@@ -11,6 +11,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="./assets/rafa-editorial.css?v=5">
 <link rel="stylesheet" href="./assets/rafa-carte.css?v=2">
+<style>
+.rafa-holiday-note{display:inline-block;margin-left:.65em;color:#82776f;font-size:11px;font-weight:400;letter-spacing:0;line-height:1.35;vertical-align:middle;white-space:nowrap}
+</style>
 </head>
 <body class="rafa-carte-page">
 <header class="rafa-carte-top">
@@ -44,6 +47,9 @@
       if(name==='Parma'||name==='Mortadella'){
         const heart=document.createElement('span');heart.className='rafa-carte-heart';
         heart.setAttribute('aria-hidden','true');heart.textContent='♥';h3.append(heart);
+      }
+      if(name==='Brie'){
+        const note=document.createElement('span');note.className='rafa-holiday-note';note.textContent='création des fêtes';h3.append(note);
       }
       const p=document.createElement('p');p.textContent=description;
       li.append(h3,p);list.append(li);
