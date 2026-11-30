@@ -34,6 +34,10 @@ window.RAFA_PIZZA_GROUPS = [
       [
         "Bosco",
         "Pesto de basilic, champignons du moment, capocollo, stracciatella"
+      ],
+      [
+        "Patata",
+        "Mozza fraîche, pommes de terre dorées, pecorino, romarin"
       ]
     ]
   ],
@@ -47,10 +51,6 @@ window.RAFA_PIZZA_GROUPS = [
       [
         "Fungus",
         "Champignons du moment, stracciatella, ciboulette"
-      ],
-      [
-        "Patata",
-        "Mozza fraîche, pommes de terre dorées, pecorino, romarin"
       ],
       [
         "Cipolla",
