@@ -2,6 +2,7 @@
 <html lang="fr-CA">
 <head>
 <meta charset="utf-8">
+<script>if(location.protocol==="http:"&&/^(www\\.)?rafapizza\\.ca$/.test(location.hostname))location.replace("https:"+location.href.slice(5));</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#FAF9F6">
 <title>Rafa Pizza | Pizza à domicile pour vos événements à Québec</title>
@@ -179,21 +180,24 @@
 
 <!-- Rafa · Pizzas congelées -->
 <style>
-.rafa-frozen{padding-top:clamp(75px,9vw,130px);padding-bottom:clamp(65px,7vw,100px);text-align:center}
-.rafa-frozen-inner{max-width:760px;margin:auto;padding:clamp(38px,7vw,84px) 16px;border-top:1px solid var(--hair,#dfdcd5);border-bottom:1px solid var(--hair,#dfdcd5)}
-.rafa-frozen .rafa-frozen-kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft,#74706c);margin-bottom:20px}
-.rafa-frozen h2{font-size:clamp(46px,7vw,92px);letter-spacing:-.075em;font-weight:450;line-height:.98;margin:0 0 24px}
-.rafa-frozen .rafa-frozen-copy{font-size:16px;line-height:1.6;margin:0 auto 28px;color:var(--soft,#74706c)}
-.rafa-frozen .rafa-frozen-count{font-size:22px;font-weight:500;letter-spacing:-.04em;margin:26px 0 9px}
-.rafa-frozen .rafa-frozen-progress{height:3px;max-width:240px;background:#e1ded9;margin:0 auto 8px}
-.rafa-frozen .rafa-frozen-progress i{display:block;height:100%;background:#242321}
-.rafa-frozen .rafa-frozen-detail{font-size:12px;color:var(--soft,#74706c);margin:8px 0 25px}
-.rafa-frozen .rafa-carte-button{display:inline-flex}
-.rafa-frozen .rafa-frozen-pickup{font-size:12px;color:var(--soft,#74706c);margin-top:18px}
+.section.rafa-frozen{padding-top:clamp(72px,9vw,135px);padding-bottom:clamp(44px,6vw,90px);text-align:left}
+.rafa-frozen-inner{max-width:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:clamp(35px,7vw,110px);align-items:end}
+.rafa-frozen-kicker{margin:0 0 24px;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--soft,#74706c)}
+.section.rafa-frozen h2{font-size:clamp(48px,7vw,104px);letter-spacing:-.075em;line-height:.98;font-weight:500;margin:0 0 24px;text-align:left}
+.rafa-frozen-copy{max-width:420px;margin:0;color:var(--soft,#74706c);font-size:clamp(17px,2vw,24px);line-height:1.4;letter-spacing:-.02em}
+.rafa-frozen-count{font-size:19px;font-weight:500;letter-spacing:-.03em;margin:0 0 7px}
+.rafa-frozen-detail{font-size:12px;color:var(--soft,#74706c);margin:0 0 29px;line-height:1.6}
+.rafa-frozen-pickup{font-size:12px;color:var(--soft,#74706c);margin:20px 0 0;line-height:1.6}
+.rafa-frozen-action{padding-bottom:3px}
+@media(max-width:760px){.rafa-frozen-inner{grid-template-columns:1fr;gap:36px}.section.rafa-frozen h2{font-size:clamp(45px,11.5vw,76px);margin-bottom:19px}.rafa-frozen-kicker{margin-bottom:20px}.rafa-frozen-count{font-size:18px}.rafa-frozen-detail{margin-bottom:25px}}
 </style>
-<section id="congelees" class="section wrap rafa-frozen" aria-labelledby="rafaFrozenTitle"><div class="rafa-frozen-inner"><p class="rafa-frozen-kicker">Pizzas congelées · DROP 01</p><h2 id="rafaFrozenTitle">Ta nouvelle<br>pizza préférée.</h2><p class="rafa-frozen-copy">Créations d’hiver. Pizzas artisanales de 11 pouces,<br>préparées en petites quantités à Québec.</p><p id="rafaFrozenCount" class="rafa-frozen-count" aria-live="polite">Stock en cours de chargement…</p><div class="rafa-frozen-progress" aria-hidden="true"><i id="rafaFrozenBar" style="width:0%"></i></div><p id="rafaFrozenSold" class="rafa-frozen-detail">Édition limitée à 50 pizzas</p><a class="rafa-carte-button" href="./congelees.html">Commander</a><p class="rafa-frozen-pickup">Cueillette à Cap-Rouge · Lun. – ven. · 12 h – 17 h</p></div></section>
+<section id="congelees" class="section wrap rafa-frozen" aria-labelledby="rafaFrozenTitle">
+<div class="rafa-frozen-inner">
+<div><p class="rafa-frozen-kicker">Pizzas congelées · DROP 01</p><h2 id="rafaFrozenTitle">Ta nouvelle<br>pizz préférée.</h2><p class="rafa-frozen-copy">Nos créations d’hiver.<br>Des pizzas artisanales de 11 pouces.</p></div>
+<div class="rafa-frozen-action"><p id="rafaFrozenCount" class="rafa-frozen-count" aria-live="polite">Chargement du stock…</p><p id="rafaFrozenSold" class="rafa-frozen-detail">Édition limitée à 50 pizzas</p><a class="rafa-carte-button" href="./congelees.html">Commander</a><p class="rafa-frozen-pickup">Cueillette à Cap-Rouge<br>Du lundi au vendredi · 12 h – 17 h</p></div>
+</div></section>
 <script>
-(()=>{const api="https://jetogsbyptglaihktdel.supabase.co/functions/v1/rafa-drop01";async function refresh(){try{const r=await fetch(api,{cache:"no-store"});if(!r.ok)throw Error();const data=await r.json();const n=data.products.reduce((sum,p)=>sum+p.remaining,0);document.getElementById("rafaFrozenCount").textContent=n+" pizza"+(n===1?"":"s")+" restante"+(n===1?"":"s");document.getElementById("rafaFrozenSold").textContent=data.sold+" pizzas vendues · Édition limitée à 50 pizzas";document.getElementById("rafaFrozenBar").style.width=Math.min(100,data.sold/50*100)+"%"}catch(e){document.getElementById("rafaFrozenCount").textContent="Stock temporairement indisponible";document.getElementById("rafaFrozenSold").textContent="Édition limitée à 50 pizzas";document.getElementById("rafaFrozenBar").style.width="0%"}}refresh();setInterval(refresh,15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});})();
+(()=>{const api="https://jetogsbyptglaihktdel.supabase.co/functions/v1/rafa-drop01",count=document.getElementById("rafaFrozenCount"),sold=document.getElementById("rafaFrozenSold");let loaded=false;async function refresh(){try{const r=await fetch(api+"?v="+Date.now(),{cache:"no-store",headers:{"Accept":"application/json"}});if(!r.ok)throw Error();let data=await r.json();if(typeof data==="string")data=JSON.parse(data);if(!Array.isArray(data.products))throw Error();const n=data.products.reduce((sum,p)=>sum+Number(p.remaining),0);if(!Number.isFinite(n))throw Error();count.textContent=n+" pizza"+(n===1?"":"s")+" restante"+(n===1?"":"s");sold.textContent=data.sold+" pizzas vendues · Édition limitée à 50 pizzas";loaded=true;}catch(e){if(!loaded){count.textContent="Collection limitée";sold.textContent="Stock à vérifier dans la commande.";}}}refresh();setTimeout(refresh,2000);setInterval(refresh,15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});})();
 </script>
 
 <!-- Avis clients : section de bas de page, typographie du site conservée. -->
