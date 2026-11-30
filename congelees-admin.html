@@ -25,7 +25,7 @@ input,select{padding:11px 12px;border:1px solid #cfcfcf;border-radius:0;backgrou
 <header><div class="brand">Rafa <small>PIZZA / ATELIER</small></div><nav><a href="./admin.html">Back-office</a></nav></header>
 <main><div id="login" class="login" hidden><span class="eyebrow">ADMINISTRATION / ACCÈS PRIVÉ</span><h1>Bonjour.</h1><p>Utilise tes identifiants du back-office Rafa.</p><label class="label">Courriel<input id="email" type="email" autocomplete="username"></label><label class="label">Mot de passe<input id="password" type="password" autocomplete="current-password"></label><button id="signIn" class="pill primary">Se connecter</button><p id="loginError" class="feedback"></p></div>
 <div id="app" hidden><span class="eyebrow">COMMANDES CONGELÉES / DROP 01</span><h1>Les commandes.<br>Les dates.</h1><div id="closedNotice" class="notice">Mode test uniquement. Les ventes publiques sont fermées. Cueillette à Cap-Rouge seulement, prix à valider.</div>
-<div class="statrow"><div class="stat"><strong id="ordersNum">0</strong><span>Commandes actives</span></div><div class="stat"><strong id="pizzasNum">0</strong><span>Pizzas réservées</span></div><div class="stat"><strong id="remainingNum">50</strong><span>Pizzas restantes</span></div></div>
+<div class="statrow"><div class="stat"><strong id="ordersNum">0</strong><span>Commandes actives</span></div><div class="stat"><strong id="pizzasNum">0</strong><span>Pizzas réservées</span></div><div class="stat"><strong id="remainingNum">—</strong><span>Pizzas restantes</span></div></div>
 <div class="tabs"><button type="button" class="active" id="tabOrders">Commandes</button><button type="button" id="tabCatalog">Pizzas et prix</button><button type="button" id="tabSchedule">Calendrier et adresses</button></div>
 <section class="panel" id="panelOrders"><div class="row"><p class="muted">Les commandes sont classées par date et heure de réception.</p><button class="pill" type="button" id="refreshOrders">Actualiser</button></div><div id="ordersList"></div></section>
 <section class="panel" id="panelCatalog" hidden><div class="row"><div><span class="eyebrow">LA COLLECTION / 10 POUCES</span><h2>Les cinq pizzas.</h2></div><span class="muted" id="catalogNote">50 pizzas par drop.</span></div><div id="catalogList"></div><p class="muted">Les nouveaux prix s’appliquent aux prochaines commandes. Les commandes déjà confirmées conservent leur total.</p></section>
@@ -40,7 +40,9 @@ input,select{padding:11px 12px;border:1px solid #cfcfcf;border-radius:0;backgrou
 const SUPABASE_URL='https://jetogsbyptglaihktdel.supabase.co',KEY='sb_publishable_YQndqxq2W7Bq2C-0crv0rQ_V4Upvbja';
 const authorized=new Set(['3c15d282-f724-45f7-84ee-d75206159cc3','08e38c3c-f31c-4ada-9498-48f5ad3f830d']);
 const db=window.supabase&&window.supabase.createClient(SUPABASE_URL,KEY),$=id=>document.getElementById(id);
-let orders=[],products=[],settings=null;
+let orders=[],products=[],settings=null,remainingBySku=new Map();
+const CATALOG_API=SUPABASE_URL+'/functions/v1/rafa-drop01';
+const remainingTotal=()=>products.reduce((n,p)=>n+(remainingBySku.get(p.sku)||0),0);
 const money=c=>(Number(c||0)/100).toLocaleString('fr-CA',{style:'currency',currency:'CAD'});
 const dateText=s=>new Date(s+'T12:00:00Z').toLocaleDateString('fr-CA',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const node=(tag,txt,cls)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined&&txt!==null)x.textContent=String(txt);return x};
@@ -55,6 +57,18 @@ const [o,p,s]=await Promise.all([
 ]);
 if(o.error||p.error||s.error)throw new Error(o.error?.message||p.error?.message||s.error?.message);
 settings=s.data;orders=(o.data||[]).filter(x=>settings.public_enabled?!x.is_test:true);products=(p.data||[]).filter(x=>x.active);
+if(settings.public_enabled){
+ const response=await fetch(CATALOG_API+'?v='+Date.now(),{cache:'no-store',headers:{Accept:'application/json'}});
+ if(!response.ok)throw new Error('Impossible de charger le stock public.');
+ let catalog=await response.json();if(typeof catalog==='string')catalog=JSON.parse(catalog);
+ if(!Array.isArray(catalog.products))throw new Error('Catalogue public invalide.');
+ const bySku=new Map(catalog.products.map(p=>[p.sku,p.remaining]));
+ if(products.some(p=>!Number.isInteger(bySku.get(p.sku))||bySku.get(p.sku)<0))throw new Error('Stock public incomplet.');
+ remainingBySku=bySku;
+}else{
+ const activeOrders=orders.filter(o=>o.status!=='cancelled');
+ remainingBySku=new Map(products.map(p=>[p.sku,Math.max(0,p.stock_total-activeOrders.reduce((sum,o)=>sum+(o.items||[]).reduce((n,i)=>n+(i.sku===p.sku?Number(i.qty):0),0),0))]));
+}
 if(products.length!==5)feedback('Attention : le catalogue devrait contenir exactement cinq recettes.',true);
 $('closedNotice').textContent=settings.public_enabled?'Ventes publiques ouvertes · Cueillette à Cap-Rouge · lundi au vendredi, 12 h–17 h.': 'Mode test uniquement · Ventes publiques fermées · Cueillette à Cap-Rouge uniquement.';
 renderOrders();renderCatalog();
@@ -64,7 +78,7 @@ $('addressCapRouge').value=settings.pickup_cap_rouge_address||'';
 function renderOrders(){
 const live=orders.filter(o=>o.status!=='cancelled');$('ordersNum').textContent=live.length;
 $('pizzasNum').textContent=live.reduce((n,o)=>n+o.pizza_qty,0);
-const remaining=products.reduce((n,p)=>n+p.stock_total,0)-live.reduce((n,o)=>n+o.pizza_qty,0);$('remainingNum').textContent=remaining;
+$('remainingNum').textContent=remainingTotal();
 const root=$('ordersList');root.replaceChildren();
 if(!orders.length){root.append(node('div','Aucune commande pour le moment.','empty'));return}
 for(const o of orders){
@@ -85,15 +99,14 @@ for(const o of orders){
 }
 }
 function renderCatalog(){
-const activeOrders=orders.filter(o=>o.status!=='cancelled');const root=$('catalogList');root.replaceChildren();
+const root=$('catalogList');root.replaceChildren();
 for(const p of products){
- const reserved=activeOrders.reduce((sum,o)=>sum+(o.items||[]).reduce((n,i)=>n+(i.sku===p.sku?i.qty:0),0),0);
- const line=node('div',null,'product'),info=node('div',null,'product-name'),stock=node('div',p.stock_total-reserved+' restantes'),price=node('input'),save=node('button','Enregistrer','pill');
+ const line=node('div',null,'product'),info=node('div',null,'product-name'),stock=node('div',remainingBySku.get(p.sku)+' restantes'),price=node('input'),save=node('button','Enregistrer','pill');
  info.append(node('strong',p.sku),node('small',p.description));price.type='number';price.min='1';price.max='200';price.step='1';price.value=p.price_cents===null?'':(p.price_cents/100).toFixed(0);price.setAttribute('aria-label','Prix '+p.sku);
  save.onclick=async()=>{const v=Number(price.value);if(!Number.isInteger(v)||v<1||v>200)return feedback('Entre un prix valide entre 1 $ et 200 $.',true);const {error}=await db.from('rafa_drop01_products').update({price_cents:Math.round(v*100)}).eq('sku',p.sku);if(error)feedback(error.message,true);else{await refresh();feedback('Prix enregistré pour '+p.sku+'.')}};
  line.append(info,stock,price,save);root.append(line);
 }
-$('catalogNote').textContent=products.reduce((sum,p)=>sum+p.stock_total,0)+' pizzas · Stock du DROP 01';
+$('catalogNote').textContent=remainingTotal()+' pizzas restantes · '+(settings.public_enabled?'Stock public du DROP 01':'Stock test du DROP 01');
 }
 $('refreshOrders').onclick=async()=>{try{await refresh();feedback('Données actualisées.')}catch(e){feedback(e.message,true)}};
 $('saveAddresses').onclick=async()=>{
