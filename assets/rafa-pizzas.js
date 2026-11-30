@@ -28,10 +28,6 @@ window.RAFA_PIZZA_GROUPS = [
         "Tomates, ail confit, mozza fraîche, pesto de basilic"
       ],
       [
-        "Brie",
-        "Mozza fraîche, brie, confit de canneberges, noix de Grenoble"
-      ],
-      [
         "Montréal",
         "Mozza fraîche, smoked meat du Québec, cornichons, crème à la moutarde, aneth"
       ],
@@ -79,6 +75,10 @@ window.RAFA_PIZZA_GROUPS = [
       [
         "Speck",
         "Crème de parmesan, mozza fraîche, speck, noisettes concassées et huile d'olive"
+      ],
+      [
+        "Brie",
+        "Mozza fraîche, brie, confit de canneberges, noix de Grenoble"
       ]
     ]
   ]
