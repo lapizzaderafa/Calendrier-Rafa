@@ -28,8 +28,8 @@ window.RAFA_PIZZA_GROUPS = [
         "Tomates, ail confit, mozza fraîche, pesto de basilic"
       ],
       [
-        "Pesca Rossa",
-        "Pêches grillées, chèvre, amandes effilées, basilic, balsamique"
+        "Brie",
+        "Mozza fraîche, brie, confit de canneberges, noix de Grenoble"
       ],
       [
         "Montréal",
