@@ -181,19 +181,23 @@
 <!-- Rafa · Pizzas congelées -->
 <style>
 .section.rafa-frozen{padding-top:clamp(72px,9vw,135px);padding-bottom:clamp(44px,6vw,90px);text-align:left}
-.rafa-frozen-inner{max-width:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:clamp(35px,7vw,110px);align-items:end}
+.rafa-frozen-inner{max-width:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);column-gap:clamp(35px,7vw,110px);row-gap:36px;align-items:end}
 .rafa-frozen-kicker{margin:0 0 24px;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--soft,#74706c)}
 .section.rafa-frozen h2{font-size:clamp(48px,7vw,104px);letter-spacing:-.075em;line-height:.98;font-weight:500;margin:0 0 24px;text-align:left}
 .rafa-frozen-copy{max-width:420px;margin:0;color:var(--soft,#74706c);font-size:clamp(17px,2vw,24px);line-height:1.4;letter-spacing:-.02em}
 .rafa-frozen-count{font-size:19px;font-weight:500;letter-spacing:-.03em;margin:0 0 7px}
 .rafa-frozen-detail{font-size:12px;color:var(--soft,#74706c);margin:0 0 29px;line-height:1.6}
 .rafa-frozen-pickup{font-size:12px;color:var(--soft,#74706c);margin:20px 0 0;line-height:1.6}
-.rafa-frozen-action{padding-bottom:3px}
+.rafa-frozen-action{padding-bottom:3px;grid-column:1;grid-row:2}
+.rafa-frozen-visual{grid-column:2;grid-row:1 / span 2;margin:0;align-self:center;max-width:620px;width:100%;justify-self:end}
+.rafa-frozen-visual img{display:block;width:100%;height:auto;aspect-ratio:1151 / 1536;object-fit:contain}
+@media(max-width:760px){.rafa-frozen-visual{grid-column:1;grid-row:auto;justify-self:start;max-width:none}.rafa-frozen-action{grid-column:1;grid-row:auto}}
 @media(max-width:760px){.rafa-frozen-inner{grid-template-columns:1fr;gap:36px}.section.rafa-frozen h2{font-size:clamp(45px,11.5vw,76px);margin-bottom:19px}.rafa-frozen-kicker{margin-bottom:20px}.rafa-frozen-count{font-size:18px}.rafa-frozen-detail{margin-bottom:25px}}
 </style>
 <section id="congelees" class="section wrap rafa-frozen" aria-labelledby="rafaFrozenTitle">
 <div class="rafa-frozen-inner">
 <div><p class="rafa-frozen-kicker">Pizzas congelées · DROP 01</p><h2 id="rafaFrozenTitle">Ta nouvelle<br>pizz préférée.</h2><p class="rafa-frozen-copy">Nos créations d’hiver.<br>Des pizzas artisanales de 11 pouces.</p></div>
+<figure class="rafa-frozen-visual"><img src="./assets/rafa-drop01-photo.jpeg" width="1151" height="1536" alt="Les pizzas congelées artisanales Rafa, emballées individuellement" loading="lazy" decoding="async"></figure>
 <div class="rafa-frozen-action"><p id="rafaFrozenCount" class="rafa-frozen-count" aria-live="polite">Chargement du stock…</p><p id="rafaFrozenSold" class="rafa-frozen-detail">Édition limitée à 50 pizzas</p><a class="rafa-carte-button" href="./congelees.html">Commander</a><p class="rafa-frozen-pickup">Cueillette à Cap-Rouge<br>Du lundi au vendredi · 12 h – 17 h</p></div>
 </div></section>
 <script>
