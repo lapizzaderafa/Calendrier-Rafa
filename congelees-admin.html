@@ -25,12 +25,12 @@ input,select{padding:11px 12px;border:1px solid #cfcfcf;border-radius:0;backgrou
 <header><div class="brand">Rafa <small>PIZZA / ATELIER</small></div><nav><a href="./admin.html">Back-office</a></nav></header>
 <main><div id="login" class="login" hidden><span class="eyebrow">ADMINISTRATION / ACCÈS PRIVÉ</span><h1>Bonjour.</h1><p>Utilise tes identifiants du back-office Rafa.</p><label class="label">Courriel<input id="email" type="email" autocomplete="username"></label><label class="label">Mot de passe<input id="password" type="password" autocomplete="current-password"></label><button id="signIn" class="pill primary">Se connecter</button><p id="loginError" class="feedback"></p></div>
 <div id="app" hidden><span class="eyebrow">COMMANDES CONGELÉES / DROP 01</span><h1>Les commandes.<br>Les dates.</h1><div id="closedNotice" class="notice">Mode test uniquement. Les ventes publiques sont fermées. Cueillette à Cap-Rouge seulement, prix à valider.</div>
-<div class="statrow"><div class="stat"><strong id="ordersNum">0</strong><span>Commandes test actives</span></div><div class="stat"><strong id="pizzasNum">0</strong><span>Pizzas réservées</span></div><div class="stat"><strong id="remainingNum">50</strong><span>Pizzas restantes</span></div></div>
+<div class="statrow"><div class="stat"><strong id="ordersNum">0</strong><span>Commandes actives</span></div><div class="stat"><strong id="pizzasNum">0</strong><span>Pizzas réservées</span></div><div class="stat"><strong id="remainingNum">50</strong><span>Pizzas restantes</span></div></div>
 <div class="tabs"><button type="button" class="active" id="tabOrders">Commandes</button><button type="button" id="tabCatalog">Pizzas et prix</button><button type="button" id="tabSchedule">Calendrier et adresses</button></div>
 <section class="panel" id="panelOrders"><div class="row"><p class="muted">Les commandes sont classées par date et heure de réception.</p><button class="pill" type="button" id="refreshOrders">Actualiser</button></div><div id="ordersList"></div></section>
 <section class="panel" id="panelCatalog" hidden><div class="row"><div><span class="eyebrow">LA COLLECTION / 11 POUCES</span><h2>Les cinq pizzas.</h2></div><span class="muted" id="catalogNote">50 pizzas par drop.</span></div><div id="catalogList"></div><p class="muted">Les nouveaux prix s’appliquent aux prochaines commandes. Les commandes déjà confirmées conservent leur total.</p></section>
-<section class="panel" id="panelSchedule" hidden><span class="eyebrow">HEBDOMADAIRE / AUTOMATIQUE</span><h2>Les créneaux.</h2><p class="muted">Créneaux de cueillette automatiques aux 30 minutes, de 16 h à 20 h, du mardi au vendredi. Aucune livraison pour le DROP 01.</p>
-<div class="schedule"><div class="day"><strong>Mardi</strong><span>Cueillette seulement · Cap-Rouge</span></div><div class="day"><strong>Mercredi</strong><span>Cueillette uniquement · Cap-Rouge</span></div><div class="day"><strong>Jeudi</strong><span>Cueillette uniquement · Cap-Rouge</span></div><div class="day"><strong>Vendredi</strong><span>Cueillette seulement · Cap-Rouge</span></div></div>
+<section class="panel" id="panelSchedule" hidden><span class="eyebrow">HEBDOMADAIRE / AUTOMATIQUE</span><h2>Les créneaux.</h2><p class="muted">Créneaux de cueillette aux 15 minutes, de 12 h à 17 h, du lundi au vendredi. Plusieurs clients peuvent choisir le même créneau. Aucune livraison pour le DROP 01.</p>
+<div class="schedule"><div class="day"><strong>Lundi</strong><span>Cueillette seulement · Cap-Rouge</span></div><div class="day"><strong>Mardi</strong><span>Cueillette seulement · Cap-Rouge</span></div><div class="day"><strong>Mercredi</strong><span>Cueillette uniquement · Cap-Rouge</span></div><div class="day"><strong>Jeudi</strong><span>Cueillette uniquement · Cap-Rouge</span></div><div class="day"><strong>Vendredi</strong><span>Cueillette seulement · Cap-Rouge</span></div></div>
 <div class="section-space"><span class="eyebrow">POINTS DE CUEILLETTE</span><h2>Adresses privées.</h2><p class="muted">Ces adresses restent dans l’administration et seront transmises sur le site uniquement après confirmation de la commande. Toutes les cueillettes se font à Cap-Rouge.</p><div class="addressgrid" style="grid-template-columns:1fr"><label class="label">Cueillette à Cap-Rouge<input id="addressCapRouge" placeholder="Adresse complète, Québec" autocomplete="off"></label></div><button class="pill primary" id="saveAddresses" type="button">Enregistrer les adresses</button></div>
 <div class="section-space"><span class="eyebrow">SÉCURITÉ DU LANCEMENT</span><p>DROP 01 : cueillette gratuite à Cap-Rouge seulement. Prix à approuver avant l'ouverture des ventes.</p></div>
 </section><p id="feedback" class="feedback" role="status"></p></div></main>
@@ -54,9 +54,9 @@ const [o,p,s]=await Promise.all([
  db.from('rafa_drop01_settings').select('*').eq('id',1).single()
 ]);
 if(o.error||p.error||s.error)throw new Error(o.error?.message||p.error?.message||s.error?.message);
-orders=o.data||[];products=(p.data||[]).filter(x=>x.active);settings=s.data;
+settings=s.data;orders=(o.data||[]).filter(x=>settings.public_enabled?!x.is_test:true);products=(p.data||[]).filter(x=>x.active);
 if(products.length!==5)feedback('Attention : le catalogue devrait contenir exactement cinq recettes.',true);
-$('closedNotice').textContent=settings.public_enabled?'ATTENTION : le mode public indique une ouverture. Vérifie les réglages avant de continuer.': 'Mode test uniquement · Ventes publiques fermées · Cueillette à Cap-Rouge uniquement.';
+$('closedNotice').textContent=settings.public_enabled?'Ventes publiques ouvertes · Cueillette à Cap-Rouge · lundi au vendredi, 12 h–17 h.': 'Mode test uniquement · Ventes publiques fermées · Cueillette à Cap-Rouge uniquement.';
 renderOrders();renderCatalog();
 $('addressCapRouge').value=settings.pickup_cap_rouge_address||'';
 
@@ -66,7 +66,7 @@ const live=orders.filter(o=>o.status!=='cancelled');$('ordersNum').textContent=l
 $('pizzasNum').textContent=live.reduce((n,o)=>n+o.pizza_qty,0);
 const remaining=products.reduce((n,p)=>n+p.stock_total,0)-live.reduce((n,o)=>n+o.pizza_qty,0);$('remainingNum').textContent=remaining;
 const root=$('ordersList');root.replaceChildren();
-if(!orders.length){root.append(node('div','Aucune commande de test pour le moment.','empty'));return}
+if(!orders.length){root.append(node('div','Aucune commande pour le moment.','empty'));return}
 for(const o of orders){
  const row=node('div',null,'entry'),when=node('div',null,'time'),client=node('div',null,'stack'),details=node('div',null,'stack details'),amount=node('div',null,'price');
  when.append(node('strong',String(o.visit_time).slice(0,5)),node('small',dateText(o.visit_date)));
@@ -75,10 +75,10 @@ for(const o of orders){
  details.append(node('strong',place),node('small',o.mode==='delivery'?o.delivery_address:(o.pickup_address_snapshot||'Adresse à fournir')));
  for(const item of o.items||[])details.append(node('small',item.qty+' × '+item.sku));
  details.append(node('small','Paiement : '+(o.payment_method==='cash'?'comptant':'Interac')+' à la réception'));
- if(o.status==='cancelled')details.append(node('small','Commande test annulée'));else{
-  const cancel=node('button','Annuler le test','pill');cancel.style.marginTop='8px';
-  cancel.onclick=async()=>{if(!confirm('Annuler cette commande test?'))return;const{error}=await db.from('rafa_drop01_orders').update({status:'cancelled'}).eq('id',o.id);if(error)feedback(error.message,true);else{await refresh();feedback('Commande test annulée.')}};
-  details.append(cancel);
+ if(o.status==='cancelled')details.append(node('small','Commande annulée'));else{
+  const cancel=node('button','Annuler la commande','pill');cancel.style.marginTop='8px';
+  cancel.onclick=async()=>{if(!confirm('Annuler cette commande? Les pizzas seront remises en stock.'))return;const{error}=await db.from('rafa_drop01_orders').update({status:'cancelled'}).eq('id',o.id);if(error)feedback(error.message,true);else{await refresh();feedback('Commande test annulée.')}};
+  if(!o.is_test){details.append(node('small',({pending:'À préparer',ready:'Prête à récupérer',paid:'Récupérée et payée'})[o.status]||o.status),node('small',o.admin_notified_at?'Courriel Rafa envoyé':'Courriel Rafa non confirmé'));const next=o.status==='pending'?'ready':o.status==='ready'?'paid':null;if(next){const b=node('button',next==='ready'?'Marquer prête':'Marquer récupérée et payée','pill');b.onclick=async()=>{const {error}=await db.from('rafa_drop01_orders').update({status:next}).eq('id',o.id).eq('status',o.status);if(error)feedback(error.message,true);else await refresh()};details.append(b)}}if(o.status!=='paid')details.append(cancel);
  }
  amount.textContent=money(o.total_cents);
  row.append(when,client,details,amount);root.append(row);
@@ -89,8 +89,8 @@ const activeOrders=orders.filter(o=>o.status!=='cancelled');const root=$('catalo
 for(const p of products){
  const reserved=activeOrders.reduce((sum,o)=>sum+(o.items||[]).reduce((n,i)=>n+(i.sku===p.sku?i.qty:0),0),0);
  const line=node('div',null,'product'),info=node('div',null,'product-name'),stock=node('div',p.stock_total-reserved+' restantes'),price=node('input'),save=node('button','Enregistrer','pill');
- info.append(node('strong',p.sku),node('small',p.description));price.type='number';price.min='1';price.max='200';price.step='0.01';price.value=p.price_cents===null?'':(p.price_cents/100).toFixed(2);price.setAttribute('aria-label','Prix '+p.sku);
- save.onclick=async()=>{const v=Number(price.value);if(!Number.isFinite(v)||v<1||v>200)return feedback('Entre un prix valide entre 1 $ et 200 $.',true);const {error}=await db.from('rafa_drop01_products').update({price_cents:Math.round(v*100)}).eq('sku',p.sku);if(error)feedback(error.message,true);else{await refresh();feedback('Prix enregistré pour '+p.sku+'.')}};
+ info.append(node('strong',p.sku),node('small',p.description));price.type='number';price.min='1';price.max='200';price.step='1';price.value=p.price_cents===null?'':(p.price_cents/100).toFixed(0);price.setAttribute('aria-label','Prix '+p.sku);
+ save.onclick=async()=>{const v=Number(price.value);if(!Number.isInteger(v)||v<1||v>200)return feedback('Entre un prix valide entre 1 $ et 200 $.',true);const {error}=await db.from('rafa_drop01_products').update({price_cents:Math.round(v*100)}).eq('sku',p.sku);if(error)feedback(error.message,true);else{await refresh();feedback('Prix enregistré pour '+p.sku+'.')}};
  line.append(info,stock,price,save);root.append(line);
 }
 $('catalogNote').textContent=products.reduce((sum,p)=>sum+p.stock_total,0)+' pizzas · Stock du DROP 01';
