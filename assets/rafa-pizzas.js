@@ -33,7 +33,7 @@ window.RAFA_PIZZA_GROUPS = [
       ],
       [
         "Bosco",
-        "Pesto de basilic, capocollo, champignons du moment, mozza fraîche"
+        "Capocollo, champignons du moment, mozza fraîche et pesto de basilic"
       ],
       [
         "Patata",
