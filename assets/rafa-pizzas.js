@@ -17,7 +17,7 @@ window.RAFA_PIZZA_GROUPS = [
       ],
       [
         "’Nduja e miel",
-        "Mozza fraîche, saucisson épicé de Calabre, gorgonzola, miel épicé"
+        "Mozza fraîche, ’nduja de Calabre, provolone doux, oignons rouges émincés, miel et zeste de citron"
       ],
       [
         "Parma",
