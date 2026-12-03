@@ -12,8 +12,8 @@ window.RAFA_PIZZA_GROUPS = [
         "Mozza fraîche, pepperoni finement tranché"
       ],
       [
-        "Sicilia",
-        "Mozza fraîche, jambon, olives Kalamata, artichauts grillés, ricotta citronnée, origan"
+        "Patata",
+        "Mozza fraîche, pommes de terre dorées, pancetta, pecorino, romarin"
       ],
       [
         "’Nduja e miel",
@@ -36,8 +36,8 @@ window.RAFA_PIZZA_GROUPS = [
         "Capocollo, champignons du moment, mozza fraîche et pesto de basilic"
       ],
       [
-        "Patata",
-        "Mozza fraîche, pommes de terre dorées, pecorino, romarin"
+        "Sicilia",
+        "Mozza fraîche, olives Kalamata, artichauts grillés, ricotta citronnée, origan"
       ]
     ]
   ],
