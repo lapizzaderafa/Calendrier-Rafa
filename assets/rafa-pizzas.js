@@ -66,7 +66,7 @@ window.RAFA_PIZZA_GROUPS = [
       ],
       [
         "Mortadella",
-        "Mozza fraîche, mortadelle, pistaches, ricotta citronnée"
+        "Mozza fraîche, mortadelle, pistaches, ricotta fouettée"
       ],
       [
         "Caprina",
