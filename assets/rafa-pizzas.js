@@ -24,7 +24,7 @@ window.RAFA_PIZZA_GROUPS = [
         "Mozza fraîche, prosciutto, roquette, parmesan, balsamique"
       ],
       [
-        "Jardin",
+        "Pomodoro",
         "Tomates, ail confit, mozza fraîche, pesto de basilic"
       ],
       [
