@@ -37,7 +37,7 @@ window.RAFA_PIZZA_GROUPS = [
       ],
       [
         "Sicilia",
-        "Mozza fraîche, olives Kalamata, artichauts grillés, ricotta citronnée, origan"
+        "Mozza fraîche, olives Kalamata, artichauts grillés, ricotta citronnée, câpres frits, origan"
       ]
     ]
   ],
