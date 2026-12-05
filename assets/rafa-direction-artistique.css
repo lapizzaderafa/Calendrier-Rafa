@@ -1,0 +1,47 @@
+/* Rafa — direction artistique approuvée, 5 décembre 2026.
+   Aucun changement de logique, de données ou de styles hors typographie et premier écran. */
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap');
+:root{--rafa-sans:'Instrument Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--rafa-serif:'Instrument Serif',Georgia,serif}
+body,.rafa-carte-page{font-family:var(--rafa-sans)}
+button,input,textarea,select{font-family:var(--rafa-sans)}
+:is(.manifesto-title,.section h2,.outro h2),.rafa-carte-page .rafa-carte-title,body.rafa-frozen-public main h1,body.rafa-frozen-public main h2{
+ font-family:var(--rafa-serif)!important;font-weight:400!important;letter-spacing:-.025em!important;
+}
+body.rafa-home-public{--rafa-hero-cream:#fffdf7;--rafa-hero-gutter:clamp(25px,4.2vw,60px);--rafa-hero-top:28px;--rafa-hero-bottom:42px}
+body.rafa-home-public .site-header{
+ position:absolute!important;top:0!important;left:0;right:0;height:auto;z-index:90!important;
+ display:flex;align-items:center;justify-content:space-between;gap:18px;
+ padding:max(var(--rafa-hero-top),calc(env(safe-area-inset-top) + 12px)) max(var(--rafa-hero-gutter),env(safe-area-inset-right)) 0 max(var(--rafa-hero-gutter),env(safe-area-inset-left));
+ background:transparent;border:0;color:var(--rafa-hero-cream);
+}
+body.rafa-home-public .site-header .rafa-menu-toggle{
+ position:static;transform:none;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+ gap:6px;padding:0;width:44px;height:44px;flex-shrink:0;color:inherit
+}
+body.rafa-home-public .site-header .rafa-menu-toggle span{width:27px;height:1px;background:currentColor;border-radius:0}
+.rafa-home-location{font-size:11px;letter-spacing:.09em;line-height:1.4;font-weight:500;text-transform:uppercase;margin:0;text-align:right;white-space:nowrap;text-shadow:0 1px 8px rgba(0,0,0,.22)}
+body.rafa-home-public .rafa-intro{position:relative;isolation:isolate;min-height:100vh;min-height:100svh;overflow:hidden;background:#241c17;color:var(--rafa-hero-cream)}
+body.rafa-home-public .rafa-intro .hero-photo img{object-fit:cover;object-position:53% 51%;filter:none}
+body.rafa-home-public .rafa-intro::before{background:
+ radial-gradient(ellipse 62% 26% at 50% 50%,rgba(22,13,9,.27),rgba(22,13,9,.12) 53%,transparent 100%),
+ linear-gradient(180deg,rgba(22,13,9,.68) 0%,rgba(22,13,9,.42) 9%,rgba(22,13,9,.05) 29%,rgba(22,13,9,.05) 62%,rgba(22,13,9,.20) 77%,rgba(22,13,9,.58) 100%)}
+.rafa-home-stage{position:absolute;inset:0;display:grid;grid-template-rows:1fr auto;padding:0 max(var(--rafa-hero-gutter),env(safe-area-inset-right)) max(var(--rafa-hero-bottom),calc(env(safe-area-inset-bottom) + 18px)) max(var(--rafa-hero-gutter),env(safe-area-inset-left));}
+.rafa-home-logo{margin:0;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(182px,53vw,300px);line-height:0;z-index:0}
+.rafa-home-logo img{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 12px rgba(24,13,8,.12))}
+.rafa-home-action{grid-row:2;display:flex;align-items:center;justify-content:center;z-index:1}
+.rafa-home-cta{display:inline-flex;align-items:center;justify-content:center;background:rgba(25,16,10,.14);border:1px solid rgba(255,253,247,.88);color:inherit;border-radius:100px;min-height:46px;min-width:156px;padding:0 24px;font-family:var(--rafa-sans);font-size:11px;letter-spacing:.09em;font-weight:500;text-transform:uppercase;cursor:pointer;transition:background .2s,color .2s,border-color .2s;line-height:1;white-space:nowrap}
+@media(hover:hover){.rafa-home-cta:hover{background:var(--rafa-hero-cream);color:#241c17;border-color:var(--rafa-hero-cream)}}
+.rafa-home-cta:focus-visible,body.rafa-home-public .site-header .rafa-menu-toggle:focus-visible{outline:2px solid white;outline-offset:5px}
+@media(min-width:760px){
+ body.rafa-home-public{--rafa-hero-top:34px;--rafa-hero-bottom:45px}
+ body.rafa-home-public .rafa-intro .hero-photo img{object-position:50% 58%}
+ .rafa-home-logo{width:clamp(270px,27vw,390px)}
+ .rafa-home-location{font-size:12px;letter-spacing:.10em}
+ body.rafa-home-public .site-header .rafa-menu-toggle span{width:30px}
+ .rafa-home-cta{min-height:48px;min-width:174px;padding:0 28px}
+ body.rafa-home-public .rafa-intro::before{background:radial-gradient(ellipse 42% 37% at 50% 50%,rgba(22,13,9,.30),rgba(22,13,9,.12) 58%,transparent 100%),linear-gradient(180deg,rgba(22,13,9,.62),rgba(22,13,9,.34) 12%,rgba(22,13,9,.04) 33%,rgba(22,13,9,.04) 63%,rgba(22,13,9,.48) 100%)}
+}
+@media(min-width:760px) and (max-aspect-ratio:1/1){body.rafa-home-public .rafa-intro .hero-photo img{object-position:53% 51%}}
+@media(max-width:360px){body.rafa-home-public{--rafa-hero-gutter:22px;--rafa-hero-top:21px;--rafa-hero-bottom:30px}.rafa-home-location{font-size:10px;letter-spacing:.07em}}
+@media(max-height:520px){body.rafa-home-public{--rafa-hero-top:13px;--rafa-hero-bottom:20px;--rafa-hero-gutter:28px}.rafa-home-logo{width:clamp(130px,25vw,220px)}.rafa-home-cta{min-height:44px}body.rafa-home-public .rafa-intro .hero-photo img{object-position:50% 56%}}
+@media(prefers-reduced-motion:reduce){.rafa-home-cta{transition:none}}
