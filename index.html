@@ -184,6 +184,7 @@ body.rafa-home-public .cutout-block .four-photo img{width:100%;height:100%;objec
 
 <!-- Rafa · Pizzas congelées -->
 <style>
+.section.rafa-frozen[hidden]{display:none!important}
 .section.rafa-frozen{padding-top:clamp(72px,9vw,135px);padding-bottom:clamp(44px,6vw,90px);text-align:left}
 .rafa-frozen-inner{max-width:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);column-gap:clamp(35px,7vw,110px);row-gap:36px;align-items:end}
 .rafa-frozen-kicker{margin:0 0 24px;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--soft,#74706c)}
@@ -198,14 +199,14 @@ body.rafa-home-public .cutout-block .four-photo img{width:100%;height:100%;objec
 @media(max-width:760px){.rafa-frozen-visual{grid-column:1;grid-row:auto;justify-self:start;max-width:none}.rafa-frozen-action{grid-column:1;grid-row:auto}}
 @media(max-width:760px){.rafa-frozen-inner{grid-template-columns:1fr;gap:36px}.section.rafa-frozen h2{font-size:clamp(45px,11.5vw,76px);margin-bottom:19px}.rafa-frozen-kicker{margin-bottom:20px}.rafa-frozen-count{font-size:18px}.rafa-frozen-detail{margin-bottom:25px}}
 </style>
-<section id="congelees" class="section wrap rafa-frozen" aria-labelledby="rafaFrozenTitle">
+<section id="congelees" class="section wrap rafa-frozen" aria-labelledby="rafaFrozenTitle" hidden>
 <div class="rafa-frozen-inner">
 <div><p class="rafa-frozen-kicker">Pizzas congelées · DROP 01</p><h2 id="rafaFrozenTitle">Ta nouvelle<br>pizz préférée.</h2><p class="rafa-frozen-copy">Des pizzas congelées de 10 pouces.</p></div>
 <figure class="rafa-frozen-visual"><img src="./assets/rafa-drop01-photo.jpeg" width="1151" height="1536" alt="Les pizzas congelées artisanales Rafa, emballées individuellement" loading="lazy" decoding="async"></figure>
 <div class="rafa-frozen-action"><p id="rafaFrozenCount" class="rafa-frozen-count" aria-live="polite">Chargement du stock…</p><p id="rafaFrozenSold" class="rafa-frozen-detail">Édition limitée de 50 pizzas</p><a class="rafa-carte-button" href="./congelees.html">Commander</a><p class="rafa-frozen-pickup">Cueillette à Cap-Rouge<br>Du lundi au vendredi · 12 h – 17 h</p></div>
 </div></section>
 <script>
-(()=>{const api="https://jetogsbyptglaihktdel.supabase.co/functions/v1/rafa-drop01",count=document.getElementById("rafaFrozenCount"),sold=document.getElementById("rafaFrozenSold");let loaded=false;async function refresh(){try{const r=await fetch(api+"?v="+Date.now(),{cache:"no-store",headers:{"Accept":"application/json"}});if(!r.ok)throw Error();let data=await r.json();if(typeof data==="string")data=JSON.parse(data);if(!Array.isArray(data.products))throw Error();const n=data.products.reduce((sum,p)=>sum+Number(p.remaining),0);if(!Number.isFinite(n))throw Error();count.textContent=n+" pizza"+(n===1?"":"s")+" restante"+(n===1?"":"s");sold.textContent="Édition limitée de 50 pizzas";loaded=true;}catch(e){if(!loaded){count.textContent="Collection limitée";sold.textContent="Stock à vérifier dans la commande.";}}}refresh();setTimeout(refresh,2000);setInterval(refresh,15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});})();
+(()=>{const api="https://jetogsbyptglaihktdel.supabase.co/functions/v1/rafa-drop01",count=document.getElementById("rafaFrozenCount"),sold=document.getElementById("rafaFrozenSold");if(!count||!sold||document.getElementById("congelees")?.hidden)return;let loaded=false;async function refresh(){try{const r=await fetch(api+"?v="+Date.now(),{cache:"no-store",headers:{"Accept":"application/json"}});if(!r.ok)throw Error();let data=await r.json();if(typeof data==="string")data=JSON.parse(data);if(!Array.isArray(data.products))throw Error();const n=data.products.reduce((sum,p)=>sum+Number(p.remaining),0);if(!Number.isFinite(n))throw Error();count.textContent=n+" pizza"+(n===1?"":"s")+" restante"+(n===1?"":"s");sold.textContent="Édition limitée de 50 pizzas";loaded=true;}catch(e){if(!loaded){count.textContent="Collection limitée";sold.textContent="Stock à vérifier dans la commande.";}}}refresh();setTimeout(refresh,2000);setInterval(refresh,15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});})();
 </script>
 
 <!-- Avis clients : section de bas de page, typographie du site conservée. -->
