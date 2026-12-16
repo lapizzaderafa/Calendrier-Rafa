@@ -5,7 +5,7 @@ window.RAFA_PIZZA_GROUPS = [
     [
       [
         "Margherita",
-        "Mozza fraîche, basilic, parmesan"
+        "Mozza fraîche, basilic, parmesan, huile d’olive extra vierge"
       ],
       [
         "New York",
@@ -25,7 +25,7 @@ window.RAFA_PIZZA_GROUPS = [
       ],
       [
         "Pomodoro",
-        "Tomates, ail confit, mozza fraîche, pesto de basilic"
+        "Tomates confites, ail confit, mozza fraîche, pesto de basilic"
       ],
       [
         "Montréal",
@@ -54,7 +54,7 @@ window.RAFA_PIZZA_GROUPS = [
       ],
       [
         "Cipolla",
-        "Mozza fraîche, bacon fumé, confit d'oignon, thym"
+        "Mozza fraîche, bacon fumé, oignon confit, thym"
       ],
       [
         "Figus",
