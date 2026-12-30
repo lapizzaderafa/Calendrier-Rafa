@@ -127,3 +127,24 @@
  #prix.price-standalone .estimate-total{margin-top:27px}
  #prix.price-standalone .estimate-total strong{font-size:34px!important}
 }
+/* Prix : deux blocs alignés, avec les mêmes lignes et la typographie du site. */
+#prix .rafa-price-formula{margin:0 0 18px;font-size:14px;line-height:1.5;color:var(--ink)}
+#prix .rafa-price-breakdown{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(10px,1.6vw,22px);align-items:start;padding:24px 0 22px;border-block:1px solid var(--hair)}
+#prix .rafa-price-breakdown[hidden],#prix .rafa-price-note[hidden]{display:none!important}
+#prix .rafa-price-part{min-width:0}
+#prix .rafa-price-label{display:block;margin-bottom:10px;font-size:14px;line-height:1.3;color:var(--soft)}
+#prix .rafa-price-amount{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 8px;color:var(--ink)}
+#prix .rafa-price-amount strong{font-size:clamp(32px,4.1vw,52px);line-height:1.04;font-weight:500;letter-spacing:-.055em;font-variant-numeric:tabular-nums;white-space:nowrap}
+#prix .rafa-price-amount span{font-size:13px;line-height:1.4;color:var(--soft);white-space:nowrap}
+#prix .rafa-price-service .rafa-price-amount strong{font-size:clamp(29px,3.7vw,45px)}
+#prix .rafa-price-plus{align-self:center;font-size:23px;font-weight:400;color:var(--wine);padding-top:14px}
+#prix .rafa-price-note{margin:14px 0 0;font-size:13px;color:var(--soft);line-height:1.55}
+#prix .large-event-note{font-size:14px;line-height:1.5}
+@media(max-width:760px){
+ #prix .rafa-price-breakdown{gap:12px;padding:21px 0}
+ #prix .rafa-price-part .rafa-price-amount strong{font-size:clamp(29px,8.1vw,40px)}
+ #prix .rafa-price-service .rafa-price-amount strong{font-size:clamp(28px,7.5vw,37px)}
+ #prix .rafa-price-amount{gap:4px 7px}
+ #prix .rafa-price-label{font-size:13px;margin-bottom:8px}
+ #prix .rafa-price-plus{font-size:20px}
+}

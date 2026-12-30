@@ -27,37 +27,31 @@ function isPubliclyClosedDate(iso) {
 }
 const MONTHS = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const $ = id => document.getElementById(id);
-// Tarifs événementiels Rafa — montants avant taxes.
-function calculateEventPrice(guests) {
-  const count = Math.max(10, Math.floor(Number(guests) || 10));
-  if (count > 60) return null;
-  // Approved tiers: guest count, per-person rate in cents, event total in dollars.
-  const tiers = [[10,3300,500],[15,3100,650],[20,3000,800],[30,2900,1150],[40,2800,1500],[50,2700,1900],[60,2600,2300]];
-  const upper = tiers.findIndex(([n]) => n >= count);
-  const [highCount, highRate, highTotal] = tiers[upper];
-  const [lowCount, lowRate, lowTotal] = tiers[Math.max(0, upper-1)];
-  const fraction = highCount === lowCount ? 0 : (count-lowCount)/(highCount-lowCount);
-  const personCents = Math.round(lowRate+(highRate-lowRate)*fraction);
-  const total = Math.round(lowTotal+(highTotal-lowTotal)*fraction);
-  return {total, perPerson: personCents/100, logistics: (total*100-count*personCents)/100};
+const {calculateEventPrice, formatCAD} = window.RafaPricing;
+const guestsFromURL = Number(new URLSearchParams(location.search).get("guests"));
+if (Number.isInteger(guestsFromURL) && guestsFromURL >= 10 && guestsFromURL <= 100) {
+  $("guestSlider").value = String(guestsFromURL);
 }
-const formatCAD = value => new Intl.NumberFormat("fr-CA", {
-  minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
-  maximumFractionDigits: 2
-}).format(value) + " $";
+function reservationURL(date) {
+  return "./reserve.html?" + new URLSearchParams({date, guests: $("guestSlider").value});
+}
 function updateEstimator(){
   const guests = Number($("guestSlider").value);
   const pricing = calculateEventPrice(guests);
   $("guestNumber").textContent = guests;
-  $("personPrice").textContent = pricing ? `${formatCAD(pricing.perPerson)} / personne` : "Sur devis";
-  $("logisticsPrice").textContent = pricing ? formatCAD(pricing.logistics) : "Sur devis";
-  $("eventTotal").textContent = pricing ? formatCAD(pricing.total) : "Sur devis";
+  $("personPrice").textContent = pricing ? formatCAD(pricing.perPerson) : "—";
+  $("logisticsPrice").textContent = pricing ? formatCAD(pricing.logistics) : "—";
+  $("priceBreakdown").hidden = !pricing;
+  $("priceTaxNote").hidden = !pricing;
   $("largeEventNote").classList.toggle("show", !pricing);
+  for (const link of $("calendarGrid").querySelectorAll("a.day.available")) {
+    link.href = reservationURL(link.dataset.date);
+  }
 }
 $("guestSlider").addEventListener("input",updateEstimator);
 updateEstimator();
 let blockedDates=new Map();let viewDate=startViewDate();function startViewDate(){const now=new Date();const current=new Date(now.getFullYear(),now.getMonth(),1);if(current<BOOKING_START)return new Date(BOOKING_START);if(current>BOOKING_END)return new Date(BOOKING_END.getFullYear(),BOOKING_END.getMonth(),1);return current}function localDateOnly(){const now=new Date();return new Date(now.getFullYear(),now.getMonth(),now.getDate())}function dateKey(year,month,day){return`${year}-${String(month+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`}function mondayIndex(jsDay){return(jsDay+6)%7}function sameOrBeforeMonth(a,b){return a.getFullYear()<b.getFullYear()||(a.getFullYear()===b.getFullYear()&&a.getMonth()<=b.getMonth())}function sameOrAfterMonth(a,b){return a.getFullYear()>b.getFullYear()||(a.getFullYear()===b.getFullYear()&&a.getMonth()>=b.getMonth())}
-function renderCalendar(){const year=viewDate.getFullYear(),month=viewDate.getMonth();$("monthTitle").textContent=`${MONTHS[month]} ${year}`;$("prevMonth").disabled=sameOrBeforeMonth(viewDate,BOOKING_START);$("nextMonth").disabled=sameOrAfterMonth(viewDate,new Date(BOOKING_END.getFullYear(),BOOKING_END.getMonth(),1));const grid=$("calendarGrid");grid.innerHTML="";const firstDay=new Date(year,month,1),daysInMonth=new Date(year,month+1,0).getDate(),today=localDateOnly();for(let i=0;i<mondayIndex(firstDay.getDay());i++){const empty=document.createElement("div");empty.className="day empty";grid.appendChild(empty)}for(let day=1;day<=daysInMonth;day++){const date=new Date(year,month,day),key=dateKey(year,month,day),afterBookingEnd=date>BOOKING_END,beforeBookingStart=date<BOOKING_START,isPast=date<today,stored=blockedDates.get(key);const manualStatus=manualCalendarStatus(key);let status;if(beforeBookingStart||afterBookingEnd||isPast)status="past";else if(stored==="booked"||manualStatus==="booked")status="booked";else if(stored==="unavailable"||manualStatus==="unavailable")status="unavailable";else status="available";const el=document.createElement(status==="available"?"a":"div");el.className=`day ${status}`;el.innerHTML=`<div class="num">${day}</div><div class="status">${status==="available"?"Disponible":status==="booked"?"Réservé":status==="unavailable"?"Indisponible":"Passé"}</div>`;if(status==="available"){el.href=`./reserve.html?date=${encodeURIComponent(key)}`;el.setAttribute("aria-label",`${day} ${MONTHS[month]} ${year}, disponible`)}grid.appendChild(el)}}
+function renderCalendar(){const year=viewDate.getFullYear(),month=viewDate.getMonth();$("monthTitle").textContent=`${MONTHS[month]} ${year}`;$("prevMonth").disabled=sameOrBeforeMonth(viewDate,BOOKING_START);$("nextMonth").disabled=sameOrAfterMonth(viewDate,new Date(BOOKING_END.getFullYear(),BOOKING_END.getMonth(),1));const grid=$("calendarGrid");grid.innerHTML="";const firstDay=new Date(year,month,1),daysInMonth=new Date(year,month+1,0).getDate(),today=localDateOnly();for(let i=0;i<mondayIndex(firstDay.getDay());i++){const empty=document.createElement("div");empty.className="day empty";grid.appendChild(empty)}for(let day=1;day<=daysInMonth;day++){const date=new Date(year,month,day),key=dateKey(year,month,day),afterBookingEnd=date>BOOKING_END,beforeBookingStart=date<BOOKING_START,isPast=date<today,stored=blockedDates.get(key);const manualStatus=manualCalendarStatus(key);let status;if(beforeBookingStart||afterBookingEnd||isPast)status="past";else if(stored==="booked"||manualStatus==="booked")status="booked";else if(stored==="unavailable"||manualStatus==="unavailable")status="unavailable";else status="available";const el=document.createElement(status==="available"?"a":"div");el.className=`day ${status}`;el.innerHTML=`<div class="num">${day}</div><div class="status">${status==="available"?"Disponible":status==="booked"?"Réservé":status==="unavailable"?"Indisponible":"Passé"}</div>`;if(status==="available"){el.dataset.date=key;el.href=reservationURL(key);el.setAttribute("aria-label",`${day} ${MONTHS[month]} ${year}, disponible`)}grid.appendChild(el)}}
 $("prevMonth").addEventListener("click",()=>{const candidate=new Date(viewDate.getFullYear(),viewDate.getMonth()-1,1);if(!sameOrBeforeMonth(candidate,new Date(BOOKING_START.getFullYear(),BOOKING_START.getMonth()-1,1))){viewDate=candidate;renderCalendar()}});$("nextMonth").addEventListener("click",()=>{const candidate=new Date(viewDate.getFullYear(),viewDate.getMonth()+1,1);const endMonth=new Date(BOOKING_END.getFullYear(),BOOKING_END.getMonth(),1);if(sameOrBeforeMonth(candidate,endMonth)){viewDate=candidate;renderCalendar()}});
 async function loadCalendar(){$("calendarError").classList.remove("show");try{const{data,error}=await db.rpc("get_calendar_blocks");if(error)throw error;blockedDates=new Map((data||[]).map(row=>[row.event_date,row.display_status]));renderCalendar()}catch(error){console.error("Calendar load failed",error);blockedDates=new Map();$("calendarGrid").innerHTML="";$("calendarError").classList.add("show");$("prevMonth").disabled=true;$("nextMonth").disabled=true}}
 loadCalendar();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")loadCalendar()});window.addEventListener("pageshow",event=>{if(event.persisted)loadCalendar()});const siteHeader=document.querySelector(".site-header");if(siteHeader){siteHeader.style.position="sticky";siteHeader.style.top="0";siteHeader.style.zIndex="40";}
